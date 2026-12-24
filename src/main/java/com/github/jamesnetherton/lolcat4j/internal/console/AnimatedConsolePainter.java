@@ -11,29 +11,31 @@ public class AnimatedConsolePainter extends ConsolePainter {
     @Override
     protected void output(Lol lol, ColorSeed seed, String line) {
         if (!line.isEmpty()) {
-            String lineSeparator = null;
+            String lineSeparator = "";
             int animationSeed = seed.getValue();
-            int lineLength = 0;
 
-            if (line.endsWith("\n")) {
-                lineSeparator = "\n";
-            } else if (line.endsWith("\r\n")) {
+            if (line.endsWith("\r\n")) {
                 lineSeparator = "\r\n";
+            } else if (line.endsWith("\n")) {
+                lineSeparator = "\n";
             }
 
-            if (lineSeparator != null) {
-                lineLength = line.length() - lineSeparator.length();
-            }
+            int lineLength = line.length() - lineSeparator.length();
 
             seed.increment();
 
-            for (int i = 1; i <= lol.getDuration(); i++) {
-                consolePrinter.moveCursor(lineLength);
+            String content = line.substring(0, lineLength);
+            if (!content.isEmpty()) {
+                consolePrinter.saveCursor();
+            }
+
+            for (int i = 1; !content.isEmpty() && i <= lol.getDuration(); i++) {
+                consolePrinter.restoreCursor();
                 animationSeed += lol.getSpread();
 
-                for (int j = 0; j < lineLength; j++) {
-                    consolePrinter.printColorized(lol, animationSeed, j, line.charAt(j));
-                }
+                printColorized(lol, animationSeed, content);
+                // Sequences which erase or shift text must not be repeated on every frame
+                content = content.replaceAll("\\x1B\\[[0-?]*[@JKPX]", "");
 
                 try {
                     Thread.sleep((long) ((1.0 / lol.getSpeed()) * 1000));
@@ -43,7 +45,9 @@ public class AnimatedConsolePainter extends ConsolePainter {
                 }
             }
 
-            consolePrinter.printNewLine();
+            if (!lineSeparator.isEmpty()) {
+                consolePrinter.printNewLine();
+            }
         }
     }
 

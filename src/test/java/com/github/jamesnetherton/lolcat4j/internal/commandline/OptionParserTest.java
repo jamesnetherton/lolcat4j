@@ -68,7 +68,7 @@ public class OptionParserTest {
         String[] options = new OptionListBuilder()
             .addOption(CommandLineConstants.OPTION_SPREAD, "5.0")
             .withPrefix()
-            .addOption(CommandLineConstants.OPTION_SPREAD, "10.0")
+            .addOption("spread", "10.0")
             .build();
 
         Lol lol = new OptionParser().parse(options);
@@ -161,6 +161,50 @@ public class OptionParserTest {
         parser.parse(options);
 
         assertEquals(MessageGenerator.generateVersionMessage(), messageWriter.getMessage());
+    }
+
+    @Test
+    public void testFileNameContainingEquals() throws Exception {
+        Lol lol = new OptionParser().parse("a=b.txt");
+        assertEquals("a=b.txt", lol.getFiles().get(0).getName());
+    }
+
+    @Test
+    public void testEndOfOptions() throws Exception {
+        Lol lol = new OptionParser().parse("--", "-a", "--");
+        assertFalse(lol.isAnimate());
+        assertEquals(2, lol.getFiles().size());
+        assertEquals("-a", lol.getFiles().get(0).getName());
+    }
+
+    @Test
+    public void testStandardInputFileName() throws Exception {
+        Lol lol = new OptionParser().parse("-");
+        assertEquals("-", lol.getFiles().get(0).getPath());
+    }
+
+    @Test
+    public void testNegativeOptionValue() throws Exception {
+        assertEquals(-1, new OptionParser().parse("-S", "-1").getSeed());
+    }
+
+    @Test
+    public void testColorFlags() throws Exception {
+        Lol lol = new OptionParser().parse("-i", "--truecolor", "-f");
+        assertTrue(lol.isInvert());
+        assertTrue(lol.isTruecolor());
+        assertTrue(lol.isForce());
+        assertTrue(lol.getFiles().isEmpty());
+    }
+
+    @Test
+    public void testInvalidOptionValues() {
+        String[][] invalid = {
+            {"-d"}, {"--freq"}, {"--spread="}, {"--animate=true"}, {"-d", "-a"}, {"-s", "0"}, {"-s", "-1"}, {"-p", "0"}, {"-p", "NaN"}, {"-d", "0"}
+        };
+        for (String[] args : invalid) {
+            assertThrows(OptionParseException.class, () -> new OptionParser().parse(args), String.join(" ", args));
+        }
     }
 
     private static class OptionListBuilder {

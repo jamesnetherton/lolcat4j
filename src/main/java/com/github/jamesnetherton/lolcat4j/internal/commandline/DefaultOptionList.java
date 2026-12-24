@@ -11,7 +11,6 @@ final class DefaultOptionList extends OptionList {
                 .name("animate")
                 .description("Enable psychedelics")
                 .valueRequired(false)
-                .builderMethod("animate")
                 .build()
         );
 
@@ -21,7 +20,6 @@ final class DefaultOptionList extends OptionList {
                 .name("duration")
                 .description("Animation duration")
                 .defaultValue(String.valueOf(LolCatConstants.DEFAULT_VALUE_DURATION))
-                .builderMethod("duration")
                 .build()
         );
 
@@ -31,7 +29,6 @@ final class DefaultOptionList extends OptionList {
                 .name("freq")
                 .description("Rainbow frequency")
                 .defaultValue(String.valueOf(LolCatConstants.DEFAULT_VALUE_FREQUENCY))
-                .builderMethod("frequency")
                 .build()
         );
 
@@ -50,7 +47,6 @@ final class DefaultOptionList extends OptionList {
                 .name("seed")
                 .description("Rainbow seed, 0 = random")
                 .defaultValue(String.valueOf(LolCatConstants.DEFAULT_VALUE_SEED))
-                .builderMethod("seed")
                 .build()
         );
 
@@ -60,7 +56,6 @@ final class DefaultOptionList extends OptionList {
                 .name("speed")
                 .description("Animation speed")
                 .defaultValue(String.valueOf(LolCatConstants.DEFAULT_VALUE_SPEED))
-                .builderMethod("speed")
                 .build()
         );
 
@@ -70,7 +65,33 @@ final class DefaultOptionList extends OptionList {
                 .name("spread")
                 .description("Rainbow spread")
                 .defaultValue(String.valueOf(LolCatConstants.DEFAULT_VALUE_SPREAD))
-                .builderMethod("spread")
+                .build()
+        );
+
+        addToOptions(
+            Option.builder()
+                .shortOption(CommandLineConstants.OPTION_INVERT)
+                .name("invert")
+                .description("Invert fg and bg")
+                .valueRequired(false)
+                .build()
+        );
+
+        addToOptions(
+            Option.builder()
+                .shortOption(CommandLineConstants.OPTION_TRUECOLOR)
+                .name("truecolor")
+                .description("24-bit (truecolor)")
+                .valueRequired(false)
+                .build()
+        );
+
+        addToOptions(
+            Option.builder()
+                .shortOption(CommandLineConstants.OPTION_FORCE)
+                .name("force")
+                .description("Force color when output is not a terminal")
+                .valueRequired(false)
                 .build()
         );
 

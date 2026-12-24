@@ -10,4 +10,7 @@ With no FILE, read standard input.
 -S, --seed       Rainbow seed, 0 = random (default: 0)             
 -s, --speed      Animation speed (default: 20.0)                   
 -p, --spread     Rainbow spread (default: 3.0)                     
+-i, --invert     Invert fg and bg                                  
+-t, --truecolor  24-bit (truecolor)                                
+-f, --force      Force color when output is not a terminal         
 -v, --version    Print version and exit                            
