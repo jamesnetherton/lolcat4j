@@ -1,11 +1,11 @@
 package com.github.jamesnetherton.lolcat4j;
 
+import com.github.jamesnetherton.lolcat4j.internal.Files;
 import com.github.jamesnetherton.lolcat4j.internal.console.AnimatedConsolePainter;
 import com.github.jamesnetherton.lolcat4j.internal.console.ConsolePainter;
 import com.github.jamesnetherton.lolcat4j.internal.console.ConsolePrinter;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -25,6 +25,9 @@ public final class Lol {
     private final ConsolePrinter consolePrinter = new ConsolePrinter(System.out);
     private ConsolePainter consolePainter = new ConsolePainter(consolePrinter);
     private boolean interactive;
+    private boolean invert;
+    private boolean truecolor;
+    private boolean force;
 
     private Lol() {
     }
@@ -109,27 +112,49 @@ public final class Lol {
         this.interactive = interactive;
     }
 
+    public boolean isInvert() {
+        return invert;
+    }
+
+    public void setInvert(boolean invert) {
+        this.invert = invert;
+    }
+
+    public boolean isTruecolor() {
+        return truecolor;
+    }
+
+    public void setTruecolor(boolean truecolor) {
+        this.truecolor = truecolor;
+    }
+
+    public boolean isForce() {
+        return force;
+    }
+
+    public void setForce(boolean force) {
+        this.force = force;
+        if (force) {
+            consolePrinter.forceColor();
+        }
+    }
+
     public void cat() {
         if (getText() != null && !getText().isEmpty()) {
             consolePainter.paint(this);
         } else {
             if (inputStream != null) {
                 consolePainter.paint(this, inputStream);
-            } else {
-                try {
-                    if (System.in.available() > 0) {
-                        consolePainter.paint(this, System.in);
-                    }
-                } catch (IOException e) {
-                    System.err.println("Error reading from STDIN: " + e.getMessage());
-                }
+            } else if (files.isEmpty() && getText() == null) {
+                // Empty text means there is nothing to paint
+                consolePainter.paint(this, System.in);
             }
 
             for (File file : this.getFiles()) {
-                try (FileInputStream fileInputStream = new FileInputStream(file)) {
+                try (InputStream fileInputStream = Files.open(file)) {
                     consolePainter.paint(this, fileInputStream);
                 } catch (IOException e) {
-                    throw new IllegalStateException(e);
+                    throw new IllegalStateException(e.getMessage(), e);
                 }
             }
         }
@@ -195,6 +220,21 @@ public final class Lol {
 
         public LolCatBuilder inputStream(InputStream inputStream) {
             lol.setInputStream(inputStream);
+            return this;
+        }
+
+        public LolCatBuilder invert() {
+            lol.setInvert(true);
+            return this;
+        }
+
+        public LolCatBuilder truecolor() {
+            lol.setTruecolor(true);
+            return this;
+        }
+
+        public LolCatBuilder force() {
+            lol.setForce(true);
             return this;
         }
 

@@ -11,6 +11,9 @@ final class CommandLineConstants {
     public static final String OPTION_SPEED = "-s";
     public static final String OPTION_SPREAD = "-p";
     public static final String OPTION_VERSION = "-v";
+    public static final String OPTION_INVERT = "-i";
+    public static final String OPTION_TRUECOLOR = "-t";
+    public static final String OPTION_FORCE = "-f";
 
     private CommandLineConstants() {
     }

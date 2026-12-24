@@ -11,13 +11,8 @@ public class ConsolePrinter {
     private static final boolean DEFAULT_ANSI_SUPPORTED = detectAnsiSupport();
 
     private final PrintStream printStream;
-    private final boolean ansiSupported;
-
-    static {
-        if (DEFAULT_ANSI_SUPPORTED) {
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.print(ESCAPE_SEQUENCE_START + "?25h")));
-        }
-    }
+    private boolean ansiSupported;
+    private boolean restoreCursorOnExit;
 
     public ConsolePrinter(PrintStream printStream) {
         this.printStream = printStream;
@@ -29,10 +24,26 @@ public class ConsolePrinter {
         this.ansiSupported = ansiSupported;
     }
 
-    public void moveCursor(int amount) {
+    public void saveCursor() {
         if (ansiSupported) {
-            printStream.print(ESCAPE_SEQUENCE_START + amount + "D");
+            printStream.print("\0337");
         }
+    }
+
+    public void restoreCursor() {
+        if (ansiSupported) {
+            printStream.print("\0338");
+        }
+    }
+
+    public void resetAttributes() {
+        if (ansiSupported) {
+            printStream.print(ESCAPE_SEQUENCE_END);
+        }
+    }
+
+    public void forceColor() {
+        ansiSupported = true;
     }
 
     public void showCursor() {
@@ -43,16 +54,28 @@ public class ConsolePrinter {
 
     public void hideCursor() {
         if (ansiSupported) {
+            if (!restoreCursorOnExit) {
+                // Show the cursor again if interrupted part way through an animation
+                Runtime.getRuntime().addShutdownHook(new Thread(this::showCursor));
+                restoreCursorOnExit = true;
+            }
             printStream.print(ESCAPE_SEQUENCE_START + "?25l");
         }
     }
 
-    public void printColorized(Lol lol, int seed, int index, char charToPrint) {
+    public void printColorized(Lol lol, int seed, int index, String grapheme) {
         if (ansiSupported) {
-            printStream.print(ESCAPE_SEQUENCE_START + getHexRgbString(lol, seed, index) + "m" + charToPrint + ESCAPE_SEQUENCE_END);
+            // Only the color is reset afterwards, so that attributes such as bold from the input are kept
+            int layer = lol.isInvert() ? 48 : 38;
+            printStream.print(ESCAPE_SEQUENCE_START + layer + getColor(lol, seed, index) + "m" + grapheme
+                + ESCAPE_SEQUENCE_START + (layer + 1) + "m");
         } else {
-            printStream.print(charToPrint);
+            printStream.print(grapheme);
         }
+    }
+
+    public void print(String s) {
+        printStream.print(s);
     }
 
     public void printNewLine() {
@@ -60,13 +83,16 @@ public class ConsolePrinter {
     }
 
     public String cleanString(String s) {
-        return s.replaceAll("\\\\e\\[[\\d;]*[m|K]", "").replace("\t", "        ");
+        return s.replace("\t", "        ");
     }
 
-    private String getHexRgbString(Lol lol, int seed, int index) {
+    private String getColor(Lol lol, int seed, int index) {
         String rainbow = rainbow(lol.getFrequency(), seed + (index / lol.getSpread()));
         int[] rgb = hexToRgb(rainbow);
-        return rgb(rgb[0], rgb[1], rgb[2]);
+        if (lol.isTruecolor()) {
+            return ";2;" + rgb[0] + ";" + rgb[1] + ";" + rgb[2];
+        }
+        return rgbValue(rgb[0], rgb[1], rgb[2]);
     }
 
     private String rainbow(double frequency, double index) {
@@ -80,10 +106,6 @@ public class ConsolePrinter {
     private int[] hexToRgb(String hexString) {
         int color = Integer.parseInt(hexString.substring(1), 16);
         return new int[]{(color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF};
-    }
-
-    private String rgb(int red, int green, int blue) {
-        return "38" + rgbValue(red, green, blue);
     }
 
     private String rgbValue(int red, int green, int blue) {

@@ -6,7 +6,6 @@ class Option {
     private String description;
     private String defaultValue;
     private String value;
-    private String builderMethod;
     private boolean valueRequired = true;
 
     private Option() {
@@ -52,14 +51,6 @@ class Option {
         this.value = value;
     }
 
-    public String getBuilderMethod() {
-        return builderMethod;
-    }
-
-    public void setBuilderMethod(String builderMethod) {
-        this.builderMethod = builderMethod;
-    }
-
     public boolean isValueRequired() {
         return valueRequired;
     }
@@ -97,11 +88,6 @@ class Option {
 
         public OptionsBuilder defaultValue(String defaultValue) {
             option.setDefaultValue(defaultValue);
-            return this;
-        }
-
-        public OptionsBuilder builderMethod(String methodName) {
-            option.setBuilderMethod(methodName);
             return this;
         }
 

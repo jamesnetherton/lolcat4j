@@ -30,6 +30,10 @@ Or download the native binary for your platform.
 ./lolcat4j-0.5.0-linux-amd64 [OPTION...] [FILE]...
 ```
 
+Use `-` as a file name to read standard input, and `--` before file names which start with `-`.
+
+When output is piped or redirected, input is copied unchanged unless `-f` is given (on Windows it is always colored).
+
 ## Use in your application
 
 Add the following Maven dependency to your pom.xml:
@@ -79,8 +83,11 @@ lol.cat();
 | -a, --animate  | Enable psychedelics      | Boolean | false         |
 | -d, --duration | Animation duration       | Integer | 12            |
 | -F, --freq     | Rainbow frequency        | Double  | 0.1           |
+| -f, --force    | Force color when output is not a terminal | Boolean | false |
 | -h, --help     | Show usage message       |         |               |
+| -i, --invert   | Invert fg and bg         | Boolean | false         |
 | -S, --seed     | Rainbow seed, 0 = random | Integer | 0             |
 | -s, --speed    | Animation speed          | Double  | 20.0          |
 | -p, --spread   | Rainbow spread           | Double  | 3.0           |
+| -t, --truecolor | 24-bit color, automatic if `COLORTERM` asks for it | Boolean | false |
 | -v, --version  | Print version and exit   |         |               |
