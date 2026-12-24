@@ -127,7 +127,8 @@ public class ConsolePainterTest {
 
     @Test
     public void testAnimatedOutputWithWindowsLineEnding() {
-        assertEquals("hello" + System.lineSeparator(), paintAnimated("hello\r\n"));
+        // The logging stream always records a new line as \n
+        assertEquals("hello\n", paintAnimated("hello\r\n"));
     }
 
     @Test
