@@ -46,16 +46,24 @@ Add the following Maven dependency to your pom.xml:
 </dependency>
 ```
 
-Then use the builder class:
+Then use the builder class. To color some text:
 
 ```java
 Lol lol = Lol.builder()
     .seed(1)
-    .frequency(3.0)
+    .frequency(0.3)
     .spread(3.0)
     .text("Hello World!")
-    .file(new File("my-file.txt"))
+    .build();
+lol.cat();
+```
+
+To color files or an `InputStream`, leave out `text`, which otherwise takes precedence:
+
+```java
+Lol lol = Lol.builder()
     .inputStream(myInputStream)
+    .file(new File("my-file.txt"))
     .build();
 lol.cat();
 ```
@@ -64,15 +72,16 @@ For animation, add a call to `animate()`:
 
 ```java
 Lol lol = Lol.builder()
-    ...
-    .animate();
+    .animate()
+    .text("Hello World!")
+    .build();
 lol.cat();
 ```
 
-To use all of the default values:
+To use all of the default values and read standard input:
 
 ```java
-Lol lol = Lol.builder();
+Lol lol = Lol.builder().build();
 lol.cat();
 ```
 
