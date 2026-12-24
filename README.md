@@ -129,6 +129,19 @@ Keep the empty `{}`: without it, Logback 1.5.38 writes `%n` as literal text inst
 
 Color codes are always written, so use it only on appenders which go to a terminal.
 
+## java.util.logging and JBoss LogManager
+
+From version 0.6.0, `RainbowFormatter` colors log messages from `java.util.logging`, and from anything built on it, such as
+JBoss LogManager. It needs no other dependencies. For example, in `logging.properties`:
+
+```properties
+handlers=java.util.logging.ConsoleHandler
+java.util.logging.ConsoleHandler.formatter=com.github.jamesnetherton.lolcat4j.jul.RainbowFormatter
+```
+
+Then run your application with `-Djava.util.logging.config.file=logging.properties`. Color codes are always written, so use
+it only on handlers which go to a terminal.
+
 ## Options
 
 | Option         | Description              | Type    | Default Value |
