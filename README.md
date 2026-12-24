@@ -133,7 +133,9 @@ Color codes are always written, so use it only on appenders which go to a termin
 
 | Option         | Description              | Type    | Default Value |
 |----------------|--------------------------|---------|---------------|
+| -A, --angle    | Stripe angle in degrees: 0 is horizontal, 90 is vertical | Double | about 34 |
 | -a, --animate  | Enable psychedelics      | Boolean | false         |
+| -b, --block    | Animate all of the input at once | Boolean | false |
 | -d, --duration | Animation duration       | Integer | 12            |
 | -F, --freq     | Rainbow frequency        | Double  | 0.1           |
 | -f, --force    | Force color when output is not a terminal | Boolean | false |
@@ -141,6 +143,22 @@ Color codes are always written, so use it only on appenders which go to a termin
 | -i, --invert   | Invert fg and bg         | Boolean | false         |
 | -S, --seed     | Rainbow seed, 0 = random | Integer | 0             |
 | -s, --speed    | Animation speed          | Double  | 20.0          |
+| -P, --palette  | `rainbow`, `pastel`, `neon` or `fire` | String | rainbow |
 | -p, --spread   | Rainbow spread           | Double  | 3.0           |
 | -t, --truecolor | 24-bit color, automatic if `COLORTERM` asks for it | Boolean | false |
 | -v, --version  | Print version and exit   |         |               |
+
+## Extras
+
+These go beyond the Ruby gem, and are all off by default. They require version 0.6.0 or later.
+
+```bash
+java -jar lolcat4j.jar --palette fire README.md
+java -jar lolcat4j.jar --angle 90 README.md
+java -jar lolcat4j.jar --block -d 40 banner.txt
+```
+
+`--block` waits for the end of the input before drawing, so do not use it on a live stream. Where the input is taller than
+the terminal, earlier lines are printed straight away and only the last screenful is animated.
+
+In the library, these are `palette(Palette.FIRE)`, `angle(90.0)` and `block()`.

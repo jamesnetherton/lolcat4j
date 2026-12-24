@@ -2,6 +2,7 @@ package com.github.jamesnetherton.lolcat4j;
 
 import com.github.jamesnetherton.lolcat4j.internal.Files;
 import com.github.jamesnetherton.lolcat4j.internal.console.AnimatedConsolePainter;
+import com.github.jamesnetherton.lolcat4j.internal.console.BlockAnimatedConsolePainter;
 import com.github.jamesnetherton.lolcat4j.internal.console.ConsolePainter;
 import com.github.jamesnetherton.lolcat4j.internal.console.ConsolePrinter;
 
@@ -32,6 +33,9 @@ public final class Lol {
     private boolean invert;
     private boolean truecolor;
     private boolean force;
+    private boolean block;
+    private Palette palette = Palette.RAINBOW;
+    private Double angle;
 
     private Lol() {
     }
@@ -165,10 +169,35 @@ public final class Lol {
         settings.spread = spread;
         settings.invert = invert;
         settings.truecolor = truecolor;
+        settings.palette = palette;
+        settings.angle = angle;
         settings.text = Objects.requireNonNull(text);
         new ConsolePainter(printer).paint(settings);
 
         return bytes.toString(StandardCharsets.UTF_8);
+    }
+
+    public boolean isBlock() {
+        return block;
+    }
+
+    public Palette getPalette() {
+        return palette;
+    }
+
+    public void setPalette(Palette palette) {
+        this.palette = Objects.requireNonNull(palette);
+    }
+
+    /**
+     * The angle of the color stripes in degrees from horizontal, or null for the default.
+     */
+    public Double getAngle() {
+        return angle;
+    }
+
+    public void setAngle(Double angle) {
+        this.angle = angle;
     }
 
     public void cat() {
@@ -211,7 +240,29 @@ public final class Lol {
 
         public LolCatBuilder animate() {
             lol.setAnimate(true);
-            lol.consolePainter = new AnimatedConsolePainter(lol.consolePrinter);
+            if (!lol.block) {
+                lol.consolePainter = new AnimatedConsolePainter(lol.consolePrinter);
+            }
+            return this;
+        }
+
+        /**
+         * Animates all of the input at once, instead of line by line.
+         */
+        public LolCatBuilder block() {
+            lol.block = true;
+            lol.setAnimate(true);
+            lol.consolePainter = new BlockAnimatedConsolePainter(lol.consolePrinter);
+            return this;
+        }
+
+        public LolCatBuilder palette(Palette palette) {
+            lol.setPalette(palette);
+            return this;
+        }
+
+        public LolCatBuilder angle(Double angle) {
+            lol.setAngle(angle);
             return this;
         }
 

@@ -97,6 +97,31 @@ final class DefaultOptionList extends OptionList {
 
         addToOptions(
             Option.builder()
+                .shortOption(CommandLineConstants.OPTION_BLOCK)
+                .name("block")
+                .description("Animate all of the input at once")
+                .valueRequired(false)
+                .build()
+        );
+
+        addToOptions(
+            Option.builder()
+                .shortOption(CommandLineConstants.OPTION_PALETTE)
+                .name("palette")
+                .description("rainbow, pastel, neon or fire")
+                .build()
+        );
+
+        addToOptions(
+            Option.builder()
+                .shortOption(CommandLineConstants.OPTION_ANGLE)
+                .name("angle")
+                .description("Stripe angle in degrees, 90 is vertical")
+                .build()
+        );
+
+        addToOptions(
+            Option.builder()
                 .shortOption(CommandLineConstants.OPTION_VERSION)
                 .name("version")
                 .description("Print version and exit")
