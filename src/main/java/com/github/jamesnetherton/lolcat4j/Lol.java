@@ -5,12 +5,16 @@ import com.github.jamesnetherton.lolcat4j.internal.console.AnimatedConsolePainte
 import com.github.jamesnetherton.lolcat4j.internal.console.ConsolePainter;
 import com.github.jamesnetherton.lolcat4j.internal.console.ConsolePrinter;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public final class Lol {
     private boolean animate = LolCatConstants.DEFAULT_VALUE_ANIMATE;
@@ -139,6 +143,34 @@ public final class Lol {
         }
     }
 
+    /**
+     * Sets where {@link #cat()} writes to. The default is standard output.
+     */
+    public void setOutput(PrintStream output) {
+        consolePrinter.setPrintStream(Objects.requireNonNull(output));
+    }
+
+    /**
+     * Returns the text colored using the settings of this instance, without animation.
+     * Color codes are always included, whatever the terminal supports.
+     */
+    public String colorize(String text) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ConsolePrinter printer = new ConsolePrinter(new PrintStream(bytes, false, StandardCharsets.UTF_8));
+        printer.forceColor();
+
+        Lol settings = new Lol();
+        settings.frequency = frequency;
+        settings.seed = seed;
+        settings.spread = spread;
+        settings.invert = invert;
+        settings.truecolor = truecolor;
+        settings.text = Objects.requireNonNull(text);
+        new ConsolePainter(printer).paint(settings);
+
+        return bytes.toString(StandardCharsets.UTF_8);
+    }
+
     public void cat() {
         if (getText() != null && !getText().isEmpty()) {
             consolePainter.paint(this);
@@ -220,6 +252,11 @@ public final class Lol {
 
         public LolCatBuilder inputStream(InputStream inputStream) {
             lol.setInputStream(inputStream);
+            return this;
+        }
+
+        public LolCatBuilder output(PrintStream output) {
+            lol.setOutput(output);
             return this;
         }
 

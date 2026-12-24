@@ -85,6 +85,50 @@ Lol lol = Lol.builder().build();
 lol.cat();
 ```
 
+To write somewhere other than standard output, set a `PrintStream`. Color detection still follows the terminal, so add `force()` if the codes are always wanted:
+
+```java
+Lol lol = Lol.builder()
+    .output(System.err)
+    .force()
+    .text("Hello World!")
+    .build();
+lol.cat();
+```
+
+To get the colored text as a `String`:
+
+```java
+String rainbow = Lol.builder().build().colorize("Hello World!");
+```
+
+These two require version 0.6.0 or later.
+
+## Logback
+
+From version 0.6.0, parts of a log pattern can be colored. You need Logback on your classpath, as lolcat4j does not bring it in. Logback versions before 1.5.13 use `converterClass` instead of `class`.
+
+```xml
+<configuration>
+  <conversionRule conversionWord="rainbow"
+      class="com.github.jamesnetherton.lolcat4j.logback.RainbowConverter"/>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%-5level %rainbow(%msg){}%n</pattern>
+    </encoder>
+  </appender>
+
+  <root level="info">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+</configuration>
+```
+
+Keep the empty `{}`: without it, Logback 1.5.38 writes `%n` as literal text instead of starting a new line.
+
+Color codes are always written, so use it only on appenders which go to a terminal.
+
 ## Options
 
 | Option         | Description              | Type    | Default Value |
