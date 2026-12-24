@@ -10,7 +10,7 @@ public class ConsolePrinter {
     private static final String ESCAPE_SEQUENCE_END = "\033[0m";
     private static final boolean DEFAULT_ANSI_SUPPORTED = detectAnsiSupport();
 
-    private final PrintStream printStream;
+    private PrintStream printStream;
     private boolean ansiSupported;
     private boolean restoreCursorOnExit;
 
@@ -72,6 +72,14 @@ public class ConsolePrinter {
         } else {
             printStream.print(grapheme);
         }
+    }
+
+    public void setPrintStream(PrintStream printStream) {
+        this.printStream = printStream;
+    }
+
+    public void flush() {
+        printStream.flush();
     }
 
     public void print(String s) {

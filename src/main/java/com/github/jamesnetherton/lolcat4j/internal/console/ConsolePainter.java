@@ -53,9 +53,10 @@ public class ConsolePainter {
 
         if (lol.isInteractive()) {
             if (lastPaintedText != null && !lastPaintedText.endsWith("\n") && !lastPaintedText.endsWith("\r\n")) {
-                System.out.print(System.lineSeparator());
+                consolePrinter.print(System.lineSeparator());
             }
         }
+        consolePrinter.flush();
     }
 
     protected void output(Lol lol, ColorSeed seed, String line) {
