@@ -13,4 +13,7 @@ With no FILE, read standard input.
 -i, --invert     Invert fg and bg                                  
 -t, --truecolor  24-bit (truecolor)                                
 -f, --force      Force color when output is not a terminal         
+-b, --block      Animate all of the input at once                  
+-P, --palette    rainbow, pastel, neon or fire                     
+-A, --angle      Stripe angle in degrees, 90 is vertical           
 -v, --version    Print version and exit                            

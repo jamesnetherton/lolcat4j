@@ -1,8 +1,10 @@
 package com.github.jamesnetherton.lolcat4j.internal.commandline;
 
 import com.github.jamesnetherton.lolcat4j.Lol;
+import com.github.jamesnetherton.lolcat4j.Palette;
 
 import java.io.File;
+import java.util.Locale;
 
 public class OptionParser {
     private OptionList optionList = new DefaultOptionList();
@@ -35,6 +37,19 @@ public class OptionParser {
                     break;
                 case "force":
                     builder.force();
+                    break;
+                case "block":
+                    builder.block();
+                    break;
+                case "palette":
+                    builder.palette(parsePalette(option));
+                    break;
+                case "angle":
+                    double angle = parseDoubleValue(option);
+                    if (!Double.isFinite(angle)) {
+                        throw new OptionParseException("Error: option angle needs a double value");
+                    }
+                    builder.angle(angle);
                     break;
                 case "duration":
                     int duration = parseIntegerValue(option);
@@ -122,6 +137,14 @@ public class OptionParser {
 
     public void setOptionList(OptionList optionList) {
         this.optionList = optionList;
+    }
+
+    private Palette parsePalette(Option option) throws OptionParseException {
+        try {
+            return Palette.valueOf(option.getValue().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new OptionParseException("Error: option palette must be one of rainbow, pastel, neon or fire");
+        }
     }
 
     private void checkMinimum(Option option, double value) throws OptionParseException {

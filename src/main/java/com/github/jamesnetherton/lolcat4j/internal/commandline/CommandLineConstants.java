@@ -14,6 +14,9 @@ final class CommandLineConstants {
     public static final String OPTION_INVERT = "-i";
     public static final String OPTION_TRUECOLOR = "-t";
     public static final String OPTION_FORCE = "-f";
+    public static final String OPTION_BLOCK = "-b";
+    public static final String OPTION_PALETTE = "-P";
+    public static final String OPTION_ANGLE = "-A";
 
     private CommandLineConstants() {
     }

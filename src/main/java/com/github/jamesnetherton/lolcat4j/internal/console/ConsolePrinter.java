@@ -36,6 +36,28 @@ public class ConsolePrinter {
         }
     }
 
+    public void cursorToStartOfBlock(int rows) {
+        if (ansiSupported) {
+            printStream.print("\r");
+            // A count of 0 would still move up one row
+            if (rows > 1) {
+                printStream.print(ESCAPE_SEQUENCE_START + (rows - 1) + "A");
+            }
+        }
+    }
+
+    public void disableLineWrap() {
+        if (ansiSupported) {
+            printStream.print(ESCAPE_SEQUENCE_START + "?7l");
+        }
+    }
+
+    public void enableLineWrap() {
+        if (ansiSupported) {
+            printStream.print(ESCAPE_SEQUENCE_START + "?7h");
+        }
+    }
+
     public void resetAttributes() {
         if (ansiSupported) {
             printStream.print(ESCAPE_SEQUENCE_END);
@@ -56,18 +78,21 @@ public class ConsolePrinter {
         if (ansiSupported) {
             if (!restoreCursorOnExit) {
                 // Show the cursor again if interrupted part way through an animation
-                Runtime.getRuntime().addShutdownHook(new Thread(this::showCursor));
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    enableLineWrap();
+                    showCursor();
+                }));
                 restoreCursorOnExit = true;
             }
             printStream.print(ESCAPE_SEQUENCE_START + "?25l");
         }
     }
 
-    public void printColorized(Lol lol, int seed, int index, String grapheme) {
+    public void printColorized(Lol lol, double offset, int index, String grapheme) {
         if (ansiSupported) {
             // Only the color is reset afterwards, so that attributes such as bold from the input are kept
             int layer = lol.isInvert() ? 48 : 38;
-            printStream.print(ESCAPE_SEQUENCE_START + layer + getColor(lol, seed, index) + "m" + grapheme
+            printStream.print(ESCAPE_SEQUENCE_START + layer + getColor(lol, offset, index) + "m" + grapheme
                 + ESCAPE_SEQUENCE_START + (layer + 1) + "m");
         } else {
             printStream.print(grapheme);
@@ -94,26 +119,16 @@ public class ConsolePrinter {
         return s.replace("\t", "        ");
     }
 
-    private String getColor(Lol lol, int seed, int index) {
-        String rainbow = rainbow(lol.getFrequency(), seed + (index / lol.getSpread()));
-        int[] rgb = hexToRgb(rainbow);
+    private String getColor(Lol lol, double offset, int index) {
+        // How far along the gradient each column moves
+        double step = lol.getAngle() == null ? 1 / lol.getSpread() : Math.sin(Math.toRadians(lol.getAngle())) / lol.getSpread();
+        double position = offset + (index * step);
+        int[] rgb = lol.getPalette().color(lol.getFrequency() * position);
+
         if (lol.isTruecolor()) {
             return ";2;" + rgb[0] + ";" + rgb[1] + ";" + rgb[2];
         }
         return rgbValue(rgb[0], rgb[1], rgb[2]);
-    }
-
-    private String rainbow(double frequency, double index) {
-        double red = Math.sin(frequency * index + 0) * 127 + 128;
-        double green = Math.sin(frequency * index + 2 * Math.PI / 3) * 127 + 128;
-        double blue = Math.sin(frequency * index + 4 * Math.PI / 3) * 127 + 128;
-
-        return String.format("#%02X%02X%02X", (int) red, (int) green, (int) blue);
-    }
-
-    private int[] hexToRgb(String hexString) {
-        int color = Integer.parseInt(hexString.substring(1), 16);
-        return new int[]{(color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF};
     }
 
     private String rgbValue(int red, int green, int blue) {

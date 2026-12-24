@@ -12,7 +12,6 @@ public class AnimatedConsolePainter extends ConsolePainter {
     protected void output(Lol lol, ColorSeed seed, String line) {
         if (!line.isEmpty()) {
             String lineSeparator = "";
-            int animationSeed = seed.getValue();
 
             if (line.endsWith("\r\n")) {
                 lineSeparator = "\r\n";
@@ -22,6 +21,7 @@ public class AnimatedConsolePainter extends ConsolePainter {
 
             int lineLength = line.length() - lineSeparator.length();
 
+            double animationOffset = offset(lol, seed);
             seed.increment();
 
             String content = line.substring(0, lineLength);
@@ -31,9 +31,9 @@ public class AnimatedConsolePainter extends ConsolePainter {
 
             for (int i = 1; !content.isEmpty() && i <= lol.getDuration(); i++) {
                 consolePrinter.restoreCursor();
-                animationSeed += lol.getSpread();
+                animationOffset += lol.getSpread();
 
-                printColorized(lol, animationSeed, content);
+                printColorized(lol, animationOffset, content);
                 // Sequences which erase or shift text must not be repeated on every frame
                 content = content.replaceAll("\\x1B\\[[0-?]*[@JKPX]", "");
 

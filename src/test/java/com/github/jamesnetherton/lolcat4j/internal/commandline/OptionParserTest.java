@@ -2,6 +2,7 @@ package com.github.jamesnetherton.lolcat4j.internal.commandline;
 
 import com.github.jamesnetherton.lolcat4j.Lol;
 import com.github.jamesnetherton.lolcat4j.LolCatConstants;
+import com.github.jamesnetherton.lolcat4j.Palette;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -198,9 +199,18 @@ public class OptionParserTest {
     }
 
     @Test
+    public void testExtraOptions() throws Exception {
+        Lol lol = new OptionParser().parse("-b", "--palette=Fire", "-A", "90");
+        assertTrue(lol.isBlock());
+        assertTrue(lol.isAnimate());
+        assertEquals(Palette.FIRE, lol.getPalette());
+        assertEquals(90.0, lol.getAngle());
+    }
+
+    @Test
     public void testInvalidOptionValues() {
         String[][] invalid = {
-            {"-d"}, {"--freq"}, {"--spread="}, {"--animate=true"}, {"-d", "-a"}, {"-s", "0"}, {"-s", "-1"}, {"-p", "0"}, {"-p", "NaN"}, {"-d", "0"}
+            {"-d"}, {"--freq"}, {"--spread="}, {"--animate=true"}, {"-d", "-a"}, {"-s", "0"}, {"-s", "-1"}, {"-p", "0"}, {"-p", "NaN"}, {"-d", "0"}, {"-P", "mud"}, {"-A", "NaN"}
         };
         for (String[] args : invalid) {
             assertThrows(OptionParseException.class, () -> new OptionParser().parse(args), String.join(" ", args));

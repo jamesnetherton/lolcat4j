@@ -62,10 +62,23 @@ public class ConsolePainter {
     protected void output(Lol lol, ColorSeed seed, String line) {
         seed.increment();
 
-        printColorized(lol, seed.getValue(), line);
+        printColorized(lol, offset(lol, seed), line);
     }
 
-    protected void printColorized(Lol lol, int seed, String text) {
+    /**
+     * How far along the gradient the current line starts.
+     */
+    protected double offset(Lol lol, ColorSeed seed) {
+        if (lol.getAngle() == null) {
+            return seed.getValue();
+        }
+
+        // Terminal cells are about twice as tall as they are wide
+        double lines = seed.getValue() - seed.getStart();
+        return seed.getStart() + (2 * lines * Math.cos(Math.toRadians(lol.getAngle())) / lol.getSpread());
+    }
+
+    protected void printColorized(Lol lol, double offset, String text) {
         // Escape sequences from the input are passed through. Whole grapheme clusters are colored,
         // so that emoji and accented characters are not split apart.
         Matcher matcher = TOKEN.matcher(text);
@@ -75,7 +88,7 @@ public class ConsolePainter {
                 consolePrinter.print(matcher.group());
                 inputHasEscapes = true;
             } else {
-                consolePrinter.printColorized(lol, seed, index++, matcher.group());
+                consolePrinter.printColorized(lol, offset, index++, matcher.group());
             }
         }
     }
